@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forge AI API — Zero-Cost AI Inference</title>
+<meta name="description" content="Powerful AI API endpoints powered by local LLM inference. Zero per-request cost, fast, and private.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d0d11;--surface:#16161d;--surface2:#1e1e28;--gold:#d4a843;--gold-light:#f0cd6a;--gold-dim:#a07d2e;--text:#e8e8ec;--text-dim:#8a8a9a;--radius:12px;--max:1100px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+a{color:var(--gold);text-decoration:none}
+a:hover{color:var(--gold-light)}
+
+/* Nav */
+nav{position:fixed;top:0;width:100%;background:rgba(13,13,17,.85);backdrop-filter:blur(16px);z-index:100;border-bottom:1px solid rgba(212,168,67,.1)}
+.nav-inner{max-width:var(--max);margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.nav-logo img{height:36px;border-radius:6px}
+.nav-links{display:flex;gap:24px;font-size:.9rem}
+.nav-links a{color:var(--text-dim);transition:color .2s}
+.nav-links a:hover{color:var(--gold)}
+
+/* Sections */
+section{padding:100px 24px}
+.container{max-width:var(--max);margin:0 auto}
+
+/* Hero */
+.hero{padding:160px 24px 100px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(212,168,67,.08) 0%,transparent 60%)}
+.hero img{height:80px;border-radius:12px;margin-bottom:24px}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;margin-bottom:16px;background:linear-gradient(135deg,var(--gold-light),var(--gold),var(--gold-dim));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.15rem;color:var(--text-dim);max-width:600px;margin:0 auto 32px}
+.badge{display:inline-block;background:rgba(212,168,67,.12);color:var(--gold);padding:6px 16px;border-radius:20px;font-size:.85rem;font-weight:600;margin-bottom:20px;border:1px solid rgba(212,168,67,.2)}
+
+/* Features */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:48px}
+.feature-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:32px;transition:border-color .3s}
+.feature-card:hover{border-color:rgba(212,168,67,.3)}
+.feature-card .icon{font-size:2rem;margin-bottom:12px}
+.feature-card h3{font-size:1.1rem;margin-bottom:8px;color:var(--gold-light)}
+.feature-card p{font-size:.9rem;color:var(--text-dim)}
+
+/* Endpoints */
+.endpoints{background:var(--surface)}
+.endpoint{background:var(--surface2);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:28px;margin-bottom:20px}
+.endpoint-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.method{background:rgba(212,168,67,.15);color:var(--gold);padding:4px 12px;border-radius:6px;font-size:.8rem;font-weight:700;font-family:monospace}
+.endpoint-path{font-family:monospace;font-size:1rem;color:var(--text)}
+.endpoint p{color:var(--text-dim);font-size:.9rem;margin-bottom:12px}
+pre{background:var(--bg);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:16px;overflow-x:auto;font-size:.82rem;line-height:1.5;position:relative}
+code{font-family:'SF Mono',Monaco,Consolas,monospace;color:var(--text-dim)}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(212,168,67,.15);color:var(--gold);border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:.75rem}
+.copy-btn:hover{background:rgba(212,168,67,.3)}
+.req-res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.req-res>div>span{display:block;font-size:.75rem;color:var(--text-dim);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+@media(max-width:640px){.req-res{grid-template-columns:1fr}}
+
+/* Section titles */
+.section-title{text-align:center;margin-bottom:48px}
+.section-title h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:12px}
+.section-title p{color:var(--text-dim);max-width:500px;margin:0 auto}
+
+/* Pricing */
+.pricing-card{background:var(--surface);border:2px solid var(--gold-dim);border-radius:var(--radius);padding:48px;text-align:center;max-width:480px;margin:0 auto}
+.pricing-card h3{font-size:1.8rem;margin-bottom:8px;color:var(--gold-light)}
+.pricing-card .price{font-size:3rem;font-weight:800;margin:16px 0;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.pricing-card ul{list-style:none;text-align:left;margin:24px 0}
+.pricing-card li{padding:8px 0;color:var(--text-dim);font-size:.95rem}
+.pricing-card li::before{content:"✓ ";color:var(--gold)}
+
+/* CTA button */
+.btn{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:var(--bg);padding:14px 32px;border-radius:8px;font-weight:700;font-size:1rem;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,168,67,.3);color:var(--bg)}
+
+/* Footer */
+footer{border-top:1px solid rgba(255,255,255,.06);padding:40px 24px;text-align:center;color:var(--text-dim);font-size:.85rem}
+footer .brand{color:var(--gold);font-weight:700;font-size:1rem;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="nav-inner">
+<div class="nav-logo"><img src="logo.jpg" alt="Forge AI">Forge AI</div>
+<div class="nav-links">
+<a href="#endpoints">Endpoints</a>
+<a href="#try-it">Try It</a>
+<a href="#pricing">Pricing</a>
+<a href="#access">Get Access</a>
+</div>
+</div>
+</nav>
+
+<section class="hero">
+<div class="container">
+<img src="logo.jpg" alt="Forge AI Logo">
+<div class="badge">⚡ Powered by Qwen3 30B</div>
+<h1>Zero-Cost AI Inference</h1>
+<p>Production-ready AI API endpoints with no per-request cost. Local LLM inference means your data stays private, responses are fast, and your bill stays at zero.</p>
+<a href="#access" class="btn">Request Beta Access</a>
+
+<div class="features">
+<div class="feature-card">
+<div class="icon">💰</div>
+<h3>Zero Cost</h3>
+<p>No per-token or per-request fees. Local inference on dedicated hardware means truly free API calls.</p>
+</div>
+<div class="feature-card">
+<div class="icon">🔒</div>
+<h3>Privacy First</h3>
+<p>Your data never leaves the inference server. No third-party logging, no data retention.</p>
+</div>
+<div class="feature-card">
+<div class="icon">⚡</div>
+<h3>Fast Inference</h3>
+<p>Optimized model serving on Apple Silicon. Low latency responses for real-time applications.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="endpoints" id="endpoints">
+<div class="container">
+<div class="section-title">
+<h2>API Endpoints</h2>
+<p>Four powerful endpoints for common NLP tasks, all powered by Qwen3 30B.</p>
+</div>
+
+<div class="endpoint">
+<div class="endpoint-header">
+<span class="method">POST</span>
+<span class="endpoint-path">/api/summarize</span>
+</div>
+<p>Condense long text into clear, concise summaries. Control output length with the <code>max_length</code> parameter.</p>
+<div class="req-res">
+<div>
+<span>Request</span>
+<pre><code>{
+  "text": "Your long article or document...",
+  "max_length": 150
+}</code></pre>
+</div>
+<div>
+<span>Response</span>
+<pre><code>{
+  "summary": "A concise summary of the input text...",
+  "model": "qwen3-30b",
+  "tokens_used": 87
+}</code></pre>
+</div>
+</div>
+</div>
+
+<div class="endpoint">
+<div class="endpoint-header">
+<span class="method">POST</span>
+<span class="endpoint-path">/api/extract</span>
+</div>
+<p>Extract structured data — entities, key facts, or specific fields — from unstructured text.</p>
+<div class="req-res">
+<div>
+<span>Request</span>
+<pre><code>{
+  "text": "John Smith signed the contract on March 5th for $50,000...",
+  "fields": ["names", "dates", "amounts"]
+}</code></pre>
+</div>
+<div>
+<span>Response</span>
+<pre><code>{
+  "extracted": {
+    "names": ["John Smith"],
+    "dates": ["March 5th"],
+    "amounts": ["$50,000"]
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+
+<div class="endpoint">
+<div class="endpoint-header">
+<span class="method">POST</span>
+<span class="endpoint-path">/api/rewrite</span>
+</div>
+<p>Rewrite text in a different tone, style, or reading level. Perfect for content adaptation.</p>
+<div class="req-res">
+<div>
+<span>Request</span>
+<pre><code>{
+  "text": "The quarterly earnings exceeded expectations...",
+  "style": "casual",
+  "language": "en"
+}</code></pre>
+</div>
+<div>
+<span>Response</span>
+<pre><code>{
+  "rewritten": "So the company absolutely crushed it this quarter...",
+  "original_length": 48,
+  "new_length": 52
+}</code></pre>
+</div>
+</div>
+</div>
+
+<div class="endpoint">
+<div class="endpoint-header">
+<span class="method">POST</span>
+<span class="endpoint-path">/api/sentiment</span>
+</div>
+<p>Analyze the sentiment and emotional tone of text. Returns a score and breakdown.</p>
+<div class="req-res">
+<div>
+<span>Request</span>
+<pre><code>{
+  "text": "This product is absolutely amazing, best purchase I've ever made!"
+}</code></pre>
+</div>
+<div>
+<span>Response</span>
+<pre><code>{
+  "sentiment": "positive",
+  "score": 0.94,
+  "emotions": {
+    "joy": 0.87,
+    "surprise": 0.12
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+
+<section id="try-it">
+<div class="container">
+<div class="section-title">
+<h2>Try It Yourself</h2>
+<p>Copy these curl commands and start making requests. Replace the base URL and API key with your credentials.</p>
+</div>
+
+<div class="endpoint">
+<div class="endpoint-header">
+<span class="method">CURL</span>
+<span class="endpoint-path">Summarize</span>
+</div>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>curl -X POST https://&lt;YOUR-API-URL&gt;/api/summarize \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Paste your long text here...",
+    "max_length": 100
+  }'</code></pre>
+</div>
+
+<div class="endpoint">
+<div class="endpoint-header">
+<span class="method">CURL</span>
+<span class="endpoint-path">Extract</span>
+</div>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>curl -X POST https://&lt;YOUR-API-URL&gt;/api/extract \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Extract entities from this text...",
+    "fields": ["names", "dates", "locations"]
+  }'</code></pre>
+</div>
+
+<div class="endpoint">
+<div class="endpoint-header">
+<span class="method">CURL</span>
+<span class="endpoint-path">Sentiment Analysis</span>
+</div>
+<pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>curl -X POST https://&lt;YOUR-API-URL&gt;/api/sentiment \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "I love this product, it changed my life!"
+  }'</code></pre>
+</div>
+
+</div>
+</section>
+
+<section class="endpoints" id="pricing">
+<div class="container">
+<div class="section-title">
+<h2>Pricing</h2>
+<p>Simple, transparent, and currently free.</p>
+</div>
+
+<div class="pricing-card">
+<h3>Beta Access</h3>
+<div class="price">$0</div>
+<p style="color:var(--text-dim)">Free during beta period</p>
+<ul>
+<li>All 4 API endpoints</li>
+<li>Up to 1,000 requests/day</li>
+<li>Qwen3 30B model</li>
+<li>No data retention</li>
+<li>Bearer token authentication</li>
+<li>Community support</li>
+</ul>
+<a href="mailto:rafael@mbglaw.com.br?subject=Forge%20AI%20Beta%20Access%20Request" class="btn">Request Access</a>
+</div>
+</div>
+</section>
+
+<section id="access">
+<div class="container" style="text-align:center">
+<div class="section-title">
+<h2>Get Started</h2>
+<p>Forge AI is currently in closed beta. Request access and we'll get you set up.</p>
+</div>
+<p style="margin-bottom:24px;color:var(--text-dim)">Send us an email with your use case and expected volume. We'll reply with your API key and base URL.</p>
+<a href="mailto:rafael@mbglaw.com.br?subject=Forge%20AI%20Beta%20Access%20Request" class="btn" style="margin-right:12px">📧 Request Access via Email</a>
+</div>
+</section>
+
+<footer>
+<div class="container">
+<div class="brand">⚒️ Forge AI</div>
+<p>Built by an AI agent and The Architect</p>
+<p style="margin-top:8px">© 2026 Forge AI. All rights reserved.</p>
+</div>
+</footer>
+
+<script>
+function copyCode(btn){const code=btn.parentElement.querySelector('code');navigator.clipboard.writeText(code.textContent);btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)}
+</script>
+</body>
+</html>
